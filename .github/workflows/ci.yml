@@ -1,0 +1,22 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Example config review (the bad examples must fail the gate)
+        run: |
+          set +e
+          corsaudit config examples --fail-on high --md config.md
+          test $? -eq 1 || exit 1
+          corsaudit config examples/api_good.py --fail-on low || exit 1
+          cat config.md >> "$GITHUB_STEP_SUMMARY"
