@@ -1,0 +1,253 @@
+{
+  "summary": {
+    "critical": 0,
+    "high": 2,
+    "medium": 3,
+    "low": 1,
+    "info": 0
+  },
+  "findings": [
+    {
+      "rule": "CORS05",
+      "severity": "high",
+      "target": "http://127.0.0.1:8080/api",
+      "title": "Origin check matches on suffix: a look-alike domain is accepted",
+      "evidence": "GET Origin: https://notapp.example.com -> 200; access-control-allow-origin: https://notapp.example.com, access-control-allow-credentials: true",
+      "fix": "Compare the Origin header against an exact allow-list of full origins (scheme://host[:port]); never use substring, prefix or suffix matching."
+    },
+    {
+      "rule": "CORS07",
+      "severity": "medium",
+      "target": "http://127.0.0.1:8080/api",
+      "title": "Plain-http version of the trusted origin is accepted",
+      "evidence": "GET Origin: http://app.example.com -> 200; access-control-allow-origin: http://app.example.com, access-control-allow-credentials: true",
+      "fix": "Allow only https origins; a network attacker can inject script into an http page."
+    },
+    {
+      "rule": "CORS08",
+      "severity": "low",
+      "target": "http://127.0.0.1:8080/api",
+      "title": "Any subdomain of the trusted host is accepted",
+      "evidence": "GET Origin: https://zz-probe.app.example.com -> 200; access-control-allow-origin: https://zz-probe.app.example.com, access-control-allow-credentials: true",
+      "fix": "List the subdomains that need access; one vulnerable subdomain otherwise exposes this API."
+    },
+    {
+      "rule": "CORS09",
+      "severity": "medium",
+      "target": "http://127.0.0.1:8080/api",
+      "title": "Origin-dependent response without 'Vary: Origin'",
+      "evidence": "GET Origin: https://app.example.com -> 200; access-control-allow-origin: https://app.example.com, access-control-allow-credentials: true",
+      "fix": "Send 'Vary: Origin' whenever Access-Control-Allow-Origin depends on the request, or shared caches can serve one origin's CORS headers to another."
+    },
+    {
+      "rule": "CORS10",
+      "severity": "high",
+      "target": "http://127.0.0.1:8080/api",
+      "title": "State-changing methods allowed for an untrusted origin",
+      "evidence": "OPTIONS Origin: https://notapp.example.com -> 204; access-control-allow-origin: https://notapp.example.com, access-control-allow-credentials: true, access-control-allow-methods: GET, POST, DELETE, access-control-allow-headers: authorization, content-type",
+      "fix": "Allow PUT/PATCH/DELETE only for trusted origins that need them."
+    },
+    {
+      "rule": "CORS11",
+      "severity": "medium",
+      "target": "http://127.0.0.1:8080/api",
+      "title": "Authorization header (or '*') allowed for an untrusted origin",
+      "evidence": "OPTIONS Origin: https://notapp.example.com -> 204; access-control-allow-origin: https://notapp.example.com, access-control-allow-credentials: true, access-control-allow-methods: GET, POST, DELETE, access-control-allow-headers: authorization, content-type",
+      "fix": "Restrict Access-Control-Allow-Headers to what trusted clients send."
+    }
+  ],
+  "observations": [
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "GET",
+      "origin": "https://app.example.com",
+      "probe": "trusted",
+      "status": 200,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT",
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true"
+      },
+      "request_method": null
+    },
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "OPTIONS",
+      "origin": "https://app.example.com",
+      "probe": "trusted",
+      "status": 204,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT",
+        "access-control-allow-origin": "https://app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "GET, POST, DELETE",
+        "access-control-allow-headers": "authorization, content-type"
+      },
+      "request_method": "DELETE"
+    },
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "GET",
+      "origin": "https://attacker.invalid",
+      "probe": "arbitrary",
+      "status": 200,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT"
+      },
+      "request_method": null
+    },
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "OPTIONS",
+      "origin": "https://attacker.invalid",
+      "probe": "arbitrary",
+      "status": 204,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT"
+      },
+      "request_method": "DELETE"
+    },
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "GET",
+      "origin": "null",
+      "probe": "null",
+      "status": 200,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT"
+      },
+      "request_method": null
+    },
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "OPTIONS",
+      "origin": "null",
+      "probe": "null",
+      "status": 204,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT"
+      },
+      "request_method": "DELETE"
+    },
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "GET",
+      "origin": "https://notapp.example.com",
+      "probe": "suffix",
+      "status": 200,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT",
+        "access-control-allow-origin": "https://notapp.example.com",
+        "access-control-allow-credentials": "true"
+      },
+      "request_method": null
+    },
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "OPTIONS",
+      "origin": "https://notapp.example.com",
+      "probe": "suffix",
+      "status": 204,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT",
+        "access-control-allow-origin": "https://notapp.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "GET, POST, DELETE",
+        "access-control-allow-headers": "authorization, content-type"
+      },
+      "request_method": "DELETE"
+    },
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "GET",
+      "origin": "https://app.example.com.attacker.invalid",
+      "probe": "prefix",
+      "status": 200,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT"
+      },
+      "request_method": null
+    },
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "OPTIONS",
+      "origin": "https://app.example.com.attacker.invalid",
+      "probe": "prefix",
+      "status": 204,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT"
+      },
+      "request_method": "DELETE"
+    },
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "GET",
+      "origin": "https://zz-probe.app.example.com",
+      "probe": "subdomain",
+      "status": 200,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT",
+        "access-control-allow-origin": "https://zz-probe.app.example.com",
+        "access-control-allow-credentials": "true"
+      },
+      "request_method": null
+    },
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "OPTIONS",
+      "origin": "https://zz-probe.app.example.com",
+      "probe": "subdomain",
+      "status": 204,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT",
+        "access-control-allow-origin": "https://zz-probe.app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "GET, POST, DELETE",
+        "access-control-allow-headers": "authorization, content-type"
+      },
+      "request_method": "DELETE"
+    },
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "GET",
+      "origin": "http://app.example.com",
+      "probe": "http-downgrade",
+      "status": 200,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT",
+        "access-control-allow-origin": "http://app.example.com",
+        "access-control-allow-credentials": "true"
+      },
+      "request_method": null
+    },
+    {
+      "url": "http://127.0.0.1:8080/api",
+      "method": "OPTIONS",
+      "origin": "http://app.example.com",
+      "probe": "http-downgrade",
+      "status": 204,
+      "headers": {
+        "server": "BaseHTTP/0.6 Python/3.13.18",
+        "date": "Tue, 22 Dec 2026 05:24:11 GMT",
+        "access-control-allow-origin": "http://app.example.com",
+        "access-control-allow-credentials": "true",
+        "access-control-allow-methods": "GET, POST, DELETE",
+        "access-control-allow-headers": "authorization, content-type"
+      },
+      "request_method": "DELETE"
+    }
+  ]
+}
