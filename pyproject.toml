@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "corsaudit"
+version = "0.1.0"
+description = "Find CORS misconfigurations in your own APIs: live preflight probes plus FastAPI/Starlette and flask-cors config review"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Nikhil Bhatt"}]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "starlette>=0.37", "httpx>=0.27"]
+
+[project.scripts]
+corsaudit = "corsaudit.cli:main"
+
+[tool.setuptools]
+packages = ["corsaudit"]
